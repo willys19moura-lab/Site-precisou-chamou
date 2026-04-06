@@ -1,0 +1,182 @@
+*{
+  box-sizing:border-box;
+  margin:0;
+  padding:0;
+  font-family:Poppins,sans-serif
+}
+
+body{
+  background:#f4f6fb;
+  color:#222
+}
+
+/* HEADER */
+header{
+  background:linear-gradient(135deg,#000,#4f7fa3);
+  color:white;
+  padding:18px 35px;
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+}
+
+.logo{
+  display:flex;
+  align-items:center;
+  gap:10px;
+}
+
+.logo img{
+  height:42px;
+}
+
+/* BOTÃO CARRINHO */
+.cart-btn{
+  background:white;
+  color:black;
+  padding:10px 15px;
+  border-radius:10px;
+  font-weight:600;
+  cursor:pointer;
+  transition:.3s;
+}
+
+.cart-btn:hover{
+  transform:scale(1.05);
+}
+
+/* TOOLS */
+.tools{
+  max-width:1200px;
+  margin:auto;
+  display:flex;
+  gap:10px;
+  padding:20px;
+}
+
+.tools input,
+.tools select{
+  padding:12px;
+  border-radius:10px;
+  border:1px solid #ddd;
+  width:100%;
+}
+
+/* LAYOUT */
+.container{
+  display:flex;
+  max-width:1200px;
+  margin:auto;
+  padding:20px;
+  gap:20px;
+}
+
+/* SIDEBAR */
+.sidebar{
+  width:220px;
+  background:white;
+  padding:20px;
+  border-radius:15px;
+  box-shadow:0 10px 25px rgba(0,0,0,.08);
+}
+
+.sidebar li{
+  list-style:none;
+  padding:10px;
+  border-bottom:1px solid #eee;
+  cursor:pointer;
+  transition:.2s;
+}
+
+.sidebar li:hover{
+  color:#4f7fa3;
+}
+
+/* PRODUTOS */
+.grid{
+  flex:1;
+  display:grid;
+  grid-template-columns:repeat(auto-fill,minmax(220px,1fr));
+  gap:20px;
+}
+
+.card{
+  background:white;
+  padding:18px;
+  border-radius:16px;
+  text-align:center;
+  box-shadow:0 10px 25px rgba(0,0,0,.08);
+  transition:.3s;
+}
+
+.card:hover{
+  transform:translateY(-6px);
+  box-shadow:0 18px 40px rgba(0,0,0,.18);
+}
+
+.card img{
+  height:150px;
+  margin-bottom:10px;
+  transition:.3s;
+}
+
+.card:hover img{
+  transform:scale(1.08);
+}
+
+.price{
+  font-size:18px;
+  font-weight:700;
+  margin:8px 0;
+}
+
+/* BOTÃO */
+.card button{
+  background:black;
+  color:white;
+  border:none;
+  padding:10px;
+  border-radius:8px;
+  cursor:pointer;
+  transition:.2s;
+}
+
+.card button:hover{
+  background:#222;
+}
+
+/* CARRINHO */
+.cart-panel{
+  position:fixed;
+  right:-350px;
+  top:0;
+  width:320px;
+  height:100%;
+  background:white;
+  box-shadow:-10px 0 30px rgba(0,0,0,.25);
+  padding:20px;
+  transition:.4s;
+}
+
+.cart-panel.open{
+  right:0;
+}
+
+.cart-item{
+  margin-bottom:10px;
+}
+
+#total{
+  margin-top:10px;
+  font-weight:700;
+}
+
+/* RESPONSIVO */
+@media(max-width:900px){
+  .container{
+    flex-direction:column;
+  }
+  .sidebar{
+    width:100%;
+  }
+}

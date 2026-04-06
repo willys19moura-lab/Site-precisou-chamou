@@ -1,0 +1,318 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Precisou Chamou | Entrega Rápida</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&display=swap" rel="stylesheet">
+
+<style>
+*{margin:0;padding:0;box-sizing:border-box;font-family:'Poppins',sans-serif}
+body{background:#f5f7fb;color:#222}
+
+/* HEADER */
+header{
+background:#000;
+color:#fff;
+padding:15px 25px;
+display:flex;
+justify-content:space-between;
+align-items:center
+}
+.logo{display:flex;align-items:center;gap:10px}
+.logo img{height:40px}
+
+.cart-btn{
+background:#fff;
+color:#000;
+padding:8px 14px;
+border-radius:10px;
+cursor:pointer
+}
+
+/* BANNER */
+.banner{
+background:linear-gradient(135deg,#4f7fa3,#000);
+color:#fff;
+padding:40px 20px;
+text-align:center
+}
+.banner h1{font-size:28px}
+.banner p{margin:10px 0}
+.banner button{
+margin-top:10px;
+padding:12px 20px;
+border:none;
+background:#00c853;
+color:#fff;
+border-radius:10px;
+cursor:pointer;
+font-weight:600
+}
+
+/* SECTIONS */
+.section-title{
+font-size:22px;
+font-weight:700;
+margin:20px
+}
+
+/* GRID */
+.grid{
+display:grid;
+grid-template-columns:repeat(auto-fill,minmax(180px,1fr));
+gap:15px;
+padding:20px
+}
+
+/* CARD */
+.card{
+background:#fff;
+border-radius:15px;
+padding:12px;
+text-align:center;
+box-shadow:0 5px 15px rgba(0,0,0,.1);
+position:relative
+}
+
+.card img{height:120px}
+
+.price{color:#4f7fa3;font-weight:700;margin:5px 0}
+
+/* BADGES */
+.badge{
+position:absolute;
+top:8px;
+left:8px;
+background:#ff3d00;
+color:#fff;
+padding:4px 8px;
+font-size:11px;
+border-radius:6px
+}
+
+/* BOTÕES */
+.buy{
+background:#000;
+color:#fff;
+border:none;
+padding:8px;
+border-radius:8px;
+cursor:pointer;
+width:100%;
+margin-top:5px
+}
+
+.whatsapp{
+background:#25D366;
+color:#fff;
+border:none;
+padding:8px;
+border-radius:8px;
+cursor:pointer;
+width:100%;
+margin-top:5px
+}
+
+.rating{
+font-size:12px;
+color:#ffb400
+}
+
+/* 🛒 CARRINHO */
+.cart-panel{
+position:fixed;
+right:-350px;
+top:0;
+width:320px;
+height:100%;
+background:#fff;
+padding:20px;
+box-shadow:-5px 0 20px rgba(0,0,0,.2);
+transition:.3s;
+display:flex;
+flex-direction:column
+}
+.cart-panel.open{right:0}
+
+.cart-header{
+display:flex;
+justify-content:space-between;
+align-items:center
+}
+
+.close{
+cursor:pointer;
+font-size:20px
+}
+
+.cart-items{
+flex:1;
+overflow-y:auto;
+margin:10px 0
+}
+
+.cart-item{
+display:flex;
+justify-content:space-between;
+margin-bottom:8px;
+font-size:14px
+}
+
+.remove{
+color:red;
+cursor:pointer
+}
+
+.total{
+font-weight:700
+}
+
+</style>
+</head>
+
+<body>
+
+<header>
+<div class="logo">
+<img src="loading.jpeg">
+<h3>Precisou Chamou</h3>
+</div>
+<div class="cart-btn" onclick="toggleCart()">🛒 <span id="cartCount">0</span></div>
+</header>
+
+<div class="banner">
+<h1>🚚 Entrega Rápida em até 30 minutos</h1>
+<p>Água gelada direto na sua casa</p>
+<button onclick="scrollToProducts()">Comprar Agora</button>
+</div>
+
+<div class="section-title">🥤 Sabores mais pedidos</div>
+<div class="grid" id="flavored"></div>
+
+<div class="section-title">🔥 Mais vendidos hoje</div>
+<div class="grid" id="best"></div>
+
+<div class="section-title" id="produtos">🛒 Todos produtos</div>
+<div class="grid" id="catalog"></div>
+
+<!-- 🛒 CARRINHO -->
+<div class="cart-panel" id="cartPanel">
+<div class="cart-header">
+<h3>Carrinho</h3>
+<span class="close" onclick="toggleCart()">✖</span>
+</div>
+
+<div class="cart-items" id="cartItems"></div>
+<div class="total" id="total"></div>
+<button class="whatsapp" onclick="sendOrder()">Finalizar no WhatsApp</button>
+</div>
+
+<script>
+
+let cart=[]
+
+function toggleCart(){
+document.getElementById('cartPanel').classList.toggle('open')
+}
+
+function addCart(name,price){
+cart.push({name,price})
+updateCart()
+}
+
+function removeItem(i){
+cart.splice(i,1)
+updateCart()
+}
+
+function updateCart(){
+let total=0
+const el=document.getElementById('cartItems')
+el.innerHTML=''
+
+cart.forEach((p,i)=>{
+el.innerHTML+=`
+<div class="cart-item">
+<span>${p.name}</span>
+<span>R$ ${p.price} <span class="remove" onclick="removeItem(${i})">❌</span></span>
+</div>
+`
+total+=Number(p.price)
+})
+
+document.getElementById('cartCount').innerText=cart.length
+document.getElementById('total').innerText='Total: R$ '+total.toFixed(2)
+}
+
+function sendOrder(){
+let msg='Pedido:%0A'
+cart.forEach(p=>{
+msg+=`${p.name} - R$${p.price}%0A`
+})
+window.open('https://wa.me/?text='+msg)
+}
+
+function buyWhats(name){
+window.open(`https://wa.me/?text=Quero comprar ${name}`)
+}
+
+function scrollToProducts(){
+document.getElementById('produtos').scrollIntoView({behavior:'smooth'})
+}
+
+function createCard(p){
+return `
+<div class="card">
+${p.badge ? `<div class="badge">${p.badge}</div>`:''}
+<img src="${p.img}">
+<h4>${p.name}</h4>
+<div class="rating">⭐⭐⭐⭐⭐ (124)</div>
+<div class="price">R$ ${p.price}</div>
+<button class="buy" onclick="addCart('${p.name}','${p.price}')">Adicionar</button>
+<button class="whatsapp" onclick="buyWhats('${p.name}')">WhatsApp</button>
+</div>
+`
+}
+
+// SEUS PRODUTOS (mantidos)
+const sabores=[
+{name:'Abacaxi com Hortelã',img:'agua.abacaxicomhortelã.png',price:'6.99',badge:'MAIS VENDIDO'},
+{name:'Morango',img:'agua.morango.png',price:'5.99'},
+{name:'Limão',img:'agua.limão.png',price:'5.49'},
+{name:'Laranja',img:'agua.laranja.png',price:'5.49'},
+{name:'Maracujá',img:'agua.maracuja.png',price:'5.99'},
+{name:'Frutas Vermelhas',img:'agua.frutasvermelhas.png',price:'6.49'},
+{name:'Hortelã',img:'agua.hortelã.png',price:'5.49'}
+]
+
+const best=[
+{name:'Água Mineral 500ml',img:'garrafa.jpeg',price:'2.99',badge:'TOP'},
+{name:'Água 1L',img:'garrafa.jpeg',price:'3.99'},
+{name:'Água com gás',img:'garrafa.jpeg',price:'3.49'},
+{name:'Galão 20L',img:'garrafa.jpeg',price:'15.99',badge:'OFERTA'}
+]
+
+// ➕ NOVAS GARRAFAS (ADICIONADAS)
+const extras=[
+{name:'Água Mineral 300ml',img:'garrafa.jpeg',price:'2.49'},
+{name:'Água Mineral 1.5L',img:'garrafa.jpeg',price:'4.99'},
+{name:'Água Mineral 2L',img:'garrafa.jpeg',price:'5.49'},
+{name:'Água com gás 1L',img:'garrafa.jpeg',price:'4.49'},
+{name:'Água Alcalina 500ml',img:'garrafa.jpeg',price:'4.99'},
+{name:'Água Alcalina 1L',img:'garrafa.jpeg',price:'6.99'},
+{name:'Galão 10L',img:'garrafa.jpeg',price:'12.99'}
+]
+
+const all=[...sabores,...best,...extras]
+
+// RENDER
+document.getElementById('flavored').innerHTML=sabores.map(createCard).join('')
+document.getElementById('best').innerHTML=best.map(createCard).join('')
+document.getElementById('catalog').innerHTML=all.map(createCard).join('')
+
+</script>
+
+</body>
+</html>

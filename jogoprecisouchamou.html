@@ -1,0 +1,301 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<title>Precisou Chamou Delivery PRO</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;500;700&display=swap" rel="stylesheet">
+
+<style>
+
+*{margin:0;padding:0;box-sizing:border-box;font-family:Poppins,sans-serif}
+
+body{
+background:linear-gradient(#000,#222,#555);
+overflow:hidden;
+}
+
+/* CIDADE */
+body::before{
+content:"";
+position:absolute;
+bottom:0;
+width:100%;
+height:150px;
+background:linear-gradient(#111,#000);
+}
+
+/* HUD */
+#hud{
+position:absolute;
+top:10px;
+left:10px;
+background:rgba(255,255,255,0.1);
+padding:10px 15px;
+border-radius:12px;
+color:white;
+backdrop-filter:blur(10px);
+font-size:14px;
+}
+
+#logo{
+position:absolute;
+top:10px;
+right:10px;
+height:40px;
+}
+
+/* PLAYER */
+#player{
+position:absolute;
+bottom:30px;
+left:50%;
+transform:translateX(-50%);
+font-size:30px;
+}
+
+/* ITENS */
+.item{
+position:absolute;
+width:55px;
+height:95px;
+}
+
+.item img{
+width:100%;
+height:100%;
+object-fit:contain;
+filter:drop-shadow(0 6px 10px rgba(0,0,0,.6));
+}
+
+.obstacle{
+width:40px;
+height:40px;
+background:red;
+border-radius:50%;
+}
+
+/* START */
+#start{
+position:absolute;
+width:100%;
+height:100%;
+display:flex;
+flex-direction:column;
+align-items:center;
+justify-content:center;
+background:#000;
+color:white;
+z-index:10;
+}
+
+.start-btn{
+padding:12px 25px;
+background:white;
+border:none;
+border-radius:10px;
+font-weight:600;
+}
+
+/* GAME OVER */
+#gameOver{
+display:none;
+position:absolute;
+top:50%;
+left:50%;
+transform:translate(-50%,-50%);
+background:white;
+padding:30px;
+border-radius:15px;
+text-align:center;
+}
+
+button{
+margin-top:15px;
+padding:10px 20px;
+background:black;
+color:white;
+border:none;
+border-radius:10px;
+}
+
+</style>
+</head>
+
+<body>
+
+<div id="start">
+<h1>Precisou Chamou</h1>
+<p>Delivery Game</p>
+<button class="start-btn" onclick="startGame()">Iniciar</button>
+</div>
+
+<div id="hud">
+🚚 Entregas: <span id="score">0</span><br>
+💰 Dinheiro: R$ <span id="money">0</span><br>
+🏆 Recorde: <span id="high">0</span>
+</div>
+
+<img src="logo da preciso chamou.png" id="logo">
+
+<div id="player">🛵</div>
+
+<div id="gameOver">
+<h2>Fim de Jogo</h2>
+<p id="finalScore"></p>
+<button onclick="restart()">Jogar Novamente</button>
+</div>
+
+<!-- SONS -->
+<audio id="collectSound" src="https://www.soundjay.com/button/sounds/button-16.mp3"></audio>
+<audio id="hitSound" src="https://www.soundjay.com/button/sounds/button-10.mp3"></audio>
+
+<script>
+
+let player=document.getElementById("player")
+let scoreEl=document.getElementById("score")
+let moneyEl=document.getElementById("money")
+let highEl=document.getElementById("high")
+
+let collectSound=document.getElementById("collectSound")
+let hitSound=document.getElementById("hitSound")
+
+let score=0
+let money=0
+let speed=3
+let running=false
+
+let highScore=localStorage.getItem("recorde") || 0
+highEl.innerText=highScore
+
+/* CONTROLES */
+document.addEventListener("touchmove",(e)=>{
+player.style.left=e.touches[0].clientX+"px"
+})
+
+document.addEventListener("mousemove",(e)=>{
+player.style.left=e.clientX+"px"
+})
+
+function vibrate(){
+if(navigator.vibrate){
+navigator.vibrate(100)
+}
+}
+
+function startGame(){
+document.getElementById("start").style.display="none"
+running=true
+spawn()
+}
+
+/* SPAWN */
+function spawn(){
+
+if(!running) return
+
+let item
+
+if(Math.random()>0.75){
+item=document.createElement("div")
+item.className="item obstacle"
+}else{
+item=document.createElement("div")
+item.className="item"
+item.innerHTML=`<img src="garrafa.jpeg">`
+}
+
+item.style.left=Math.random()*window.innerWidth+"px"
+item.style.top="-100px"
+
+document.body.appendChild(item)
+
+move(item)
+
+setTimeout(spawn,700-speed*40)
+
+}
+
+/* MOVIMENTO */
+function move(item){
+
+let fall=setInterval(()=>{
+
+if(!running){
+clearInterval(fall)
+return
+}
+
+let top=parseInt(item.style.top)
+item.style.top=top+speed+"px"
+
+let p=player.getBoundingClientRect()
+let i=item.getBoundingClientRect()
+
+if(
+i.bottom>=p.top &&
+i.left<p.right &&
+i.right>p.left
+){
+
+if(item.classList.contains("obstacle")){
+hitSound.play()
+vibrate()
+gameOver()
+}else{
+collectSound.play()
+vibrate()
+
+score++
+money+=2
+speed+=0.2
+
+scoreEl.innerText=score
+moneyEl.innerText=money
+
+/* EFEITO */
+item.style.transform="scale(1.3)"
+item.style.opacity="0"
+setTimeout(()=>item.remove(),100)
+
+}
+
+clearInterval(fall)
+
+}
+
+if(top>window.innerHeight){
+item.remove()
+clearInterval(fall)
+}
+
+},20)
+
+}
+
+/* GAME OVER */
+function gameOver(){
+
+running=false
+
+if(score>highScore){
+localStorage.setItem("recorde",score)
+}
+
+document.getElementById("finalScore").innerText=
+"Entregas: "+score+" | Dinheiro: R$ "+money
+
+document.getElementById("gameOver").style.display="block"
+
+}
+
+/* RESTART */
+function restart(){
+location.reload()
+}
+
+</script>
+
+</body>
+</html>]
